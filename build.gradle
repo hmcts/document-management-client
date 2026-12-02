@@ -154,7 +154,7 @@ publishing {
 
 
 ext {
-  springCloudVersion = '2025.1.5'
+  springCloudVersion = '2026.0.0'
 }
 
 dependencies {
