@@ -21,7 +21,7 @@ Just include the library as your dependency and you will be to use the client cl
 
 Components provided by this library will get automatically configured in a Spring context if `document_management.url` configuration property is defined and does not equal `false`.
 
-You will need to provide a Bean of type `RestTemplate` for the library to use.
+You will need to provide a Bean of type `RestClient` for the library to use.
 
 ### Spring Boot 4 and Jackson
 

@@ -7,7 +7,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.context.annotation.Bean;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import uk.gov.hmcts.reform.document.healthcheck.DocumentManagementHealthIndicator;
 
 @AutoConfiguration
@@ -19,10 +19,10 @@ public class DocumentManagementClientAutoConfiguration {
     @ConditionalOnMissingBean
     public DocumentUploadClientApi documentUploadClientApi(
         @Value("${document_management.url}") String dmUri,
-        RestTemplate restTemplate,
+        RestClient restClient,
         ObjectMapper objectMapper
     ) {
-        return new DocumentUploadClientApi(dmUri, restTemplate, objectMapper);
+        return new DocumentUploadClientApi(dmUri, restClient, objectMapper);
     }
 
     @Bean
