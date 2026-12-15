@@ -14,7 +14,7 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.multipart.MultipartFile;
 import uk.gov.hmcts.reform.document.domain.Classification;
 import uk.gov.hmcts.reform.document.domain.UploadResponse;
@@ -37,17 +37,17 @@ public class DocumentUploadClientApi {
     public static final String USER_ID = "user-id";
     public static final String ROLES = "roles";
     private final String dmUri;
-    private final RestTemplate restTemplate;
+    private final RestClient restClient;
     private final ObjectMapper objectMapper;
 
     @Autowired
     public DocumentUploadClientApi(
         @Value("${document_management.url}") final String dmUri,
-        final RestTemplate restTemplate,
+        final RestClient restClient,
         final ObjectMapper objectMapper
     ) {
         this.dmUri = dmUri;
-        this.restTemplate = restTemplate;
+        this.restClient = restClient;
         this.objectMapper = objectMapper;
     }
 
@@ -73,11 +73,12 @@ public class DocumentUploadClientApi {
 
             HttpHeaders httpHeaders = setHttpHeaders(authorisation, serviceAuth, userId);
 
-            HttpEntity<MultiValueMap<String, Object>> httpEntity = new HttpEntity<>(
-                parameters, httpHeaders
-            );
-
-            final String t = restTemplate.postForObject(dmUri + DOCUMENTS_PATH, httpEntity, String.class);
+            final String t = restClient.post()
+                .uri(dmUri + DOCUMENTS_PATH)
+                .headers(headers -> headers.addAll(httpHeaders))
+                .body(parameters)
+                .retrieve()
+                .body(String.class);
             return objectMapper.readValue(t, UploadResponse.class);
         } catch (IOException e) {
             throw new IllegalStateException(e);
